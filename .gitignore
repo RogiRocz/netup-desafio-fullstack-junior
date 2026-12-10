@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.sqlite3
+
+# Django
+/apps/api/staticfiles/
+/apps/api/media/
+
+# Node / Vite
+node_modules/
+dist/
+*.local
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and system
+.idea/
+.vscode/
+.DS_Store
+*.tsbuildinfo

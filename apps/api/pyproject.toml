@@ -1,0 +1,25 @@
+[project]
+name = "desafio-api"
+version = "0.1.0"
+description = "API for the technical challenge: expense management and approval"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1.4,<7",
+    "djangorestframework>=3.18.3",
+    "djangorestframework-simplejwt>=5.5.1",
+    "psycopg[binary]>=3.3.10",
+    "redis>=8.2.0",
+    "django-redis>=7.0.0",
+    "django-cors-headers>=4.9.0",
+    "drf-spectacular>=0.30.0",
+    "python-dotenv>=1.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+]
+
+[tool.uv]
+package = false

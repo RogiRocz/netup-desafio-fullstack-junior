@@ -1,26 +1,55 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import LoginPage from './pages/Login'
+import { ProtectedRoute } from './components/AppLayout'
+import { AuthProvider } from './hooks/useAuth'
 import DashboardPage from './pages/Dashboard'
-import ExpenseListPage from './pages/ExpenseList'
 import ExpenseFormPage from './pages/ExpenseForm'
+import ExpenseListPage from './pages/ExpenseList'
+import LoginPage from './pages/Login'
 
-/**
- * Application route definitions.
- *
- * TODO (candidate): add route protection (redirect to /login when there is no
- * session) and the layout with navigation, according to the user's role.
- */
 export default function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/expenses" element={<ExpenseListPage />} />
-        <Route path="/expenses/new" element={<ExpenseFormPage />} />
-        <Route path="/expenses/:id/edit" element={<ExpenseFormPage />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
-    </BrowserRouter>
-  )
+    return (
+        <AuthProvider>
+            <BrowserRouter>
+                <Routes>
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route
+                        path="/dashboard"
+                        element={
+                            <ProtectedRoute allowedRoles={['manager']}>
+                                <DashboardPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/expenses"
+                        element={
+                            <ProtectedRoute>
+                                <ExpenseListPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/expenses/new"
+                        element={
+                            <ProtectedRoute>
+                                <ExpenseFormPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/expenses/:id/edit"
+                        element={
+                            <ProtectedRoute>
+                                <ExpenseFormPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="*"
+                        element={<Navigate to="/login" replace />}
+                    />
+                </Routes>
+            </BrowserRouter>
+        </AuthProvider>
+    )
 }

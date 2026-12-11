@@ -1,7 +1,12 @@
-"""Routes of the expenses app, included under ``/api/`` by ``config/urls.py``.
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
-TODO (candidate): register the routes according to CONTRACT.md, for example
-``expenses/`` (list/create), ``expenses/<int:pk>/`` and ``dashboard/``.
-"""
+from expenses.views import DashboardView, ExpenseViewSet
 
-urlpatterns = []
+router = DefaultRouter()
+router.register(r"expenses", ExpenseViewSet, basename="expense")
+
+urlpatterns = [
+    path("", include(router.urls)),
+    path("dashboard/", DashboardView.as_view(), name="dashboard"),
+]

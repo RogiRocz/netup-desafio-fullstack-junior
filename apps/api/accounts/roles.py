@@ -5,15 +5,17 @@ A user's role is defined by the Django group the user belongs to:
 the permissions of the ``expenses`` app.
 """
 
-from django.contrib.auth.models import AbstractBaseUser
+from django.contrib.auth.models import AbstractBaseUser, AnonymousUser, PermissionsMixin
 
 ROLE_MANAGER = "manager"
 ROLE_EMPLOYEE = "employee"
 
+UserType = AbstractBaseUser | AnonymousUser
 
-def get_role(user: AbstractBaseUser) -> str | None:
+
+def get_role(user: UserType | None) -> str | None:
     """Return ``manager``, ``employee`` or ``None`` for users without a role."""
-    if not user or not user.is_authenticated:
+    if not user or not user.is_authenticated or not isinstance(user, PermissionsMixin):
         return None
     group_names = set(user.groups.values_list("name", flat=True))
     if ROLE_MANAGER in group_names:
@@ -23,6 +25,6 @@ def get_role(user: AbstractBaseUser) -> str | None:
     return None
 
 
-def is_manager(user: AbstractBaseUser) -> bool:
+def is_manager(user: UserType | None) -> bool:
     """Indicate whether the user has the manager role."""
     return get_role(user) == ROLE_MANAGER

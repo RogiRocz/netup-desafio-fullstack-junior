@@ -10,7 +10,7 @@ class BusinessRuleException(APIException):
     """Base exception for all domain/business rule violations."""
 
     status_code = status.HTTP_400_BAD_REQUEST
-    default_detail = "A business rule was violated."
+    default_detail: str | dict[str, str] = "A business rule was violated."
     default_code = "business_rule_violation"
 
     def __init__(self, detail=None, code=None, status_code=None):
@@ -45,7 +45,7 @@ class MissingRejectionReasonError(BusinessRuleException):
     """Raised when rejecting an expense without a valid reason (BR05)."""
 
     status_code = status.HTTP_400_BAD_REQUEST
-    default_detail: ClassVar[dict] = {
+    default_detail: ClassVar[dict[str, str]] = { # type: ignore[misc]
         "rejection_reason": ErrorMessages.REJECTION_REASON_REQUIRED
     }
     default_code = "missing_rejection_reason"

@@ -49,11 +49,11 @@ class ExpenseViewSet(BaseDomainViewSet):
         "reject": ExpenseRejectSerializer,
     }
     filterable_fields: ClassVar[tuple[str, ...]] = ("status", "category")
-    permission_classes: ClassVar[list[type[permissions.BasePermission]]] = [
+    permission_classes = (
         permissions.IsAuthenticated,
         IsOwnerOrManager,
         IsOwnerAndPendingForWrite,
-    ]
+    )
 
     def get_actor(self) -> SystemUser:
         return SystemUser.resolve_actor(cast(Any, self.request.user))
@@ -73,7 +73,7 @@ class ExpenseViewSet(BaseDomainViewSet):
     )
     def approve(self, request, pk=None):
         self.get_object()
-        manager: ManagerUser = self.get_actor()
+        manager = cast(ManagerUser, self.get_actor())
         expense = manager.approve_expense(expense_id=int(pk))
         return Response(ExpenseReadSerializer(expense).data, status=status.HTTP_200_OK)
 
@@ -87,7 +87,7 @@ class ExpenseViewSet(BaseDomainViewSet):
         input_serializer = self.get_serializer(data=request.data)
         input_serializer.is_valid(raise_exception=True)
 
-        manager: ManagerUser = self.get_actor()
+        manager = cast(ManagerUser, self.get_actor())
         expense = manager.reject_expense(
             expense_id=int(pk),
             reason=input_serializer.validated_data.get("rejection_reason", ""),
@@ -98,10 +98,10 @@ class ExpenseViewSet(BaseDomainViewSet):
 class DashboardView(APIView):
     """Manager dashboard summary endpoint."""
 
-    permission_classes: ClassVar[list[type[permissions.BasePermission]]] = [
+    permission_classes = (
         permissions.IsAuthenticated,
         IsManager,
-    ]
+    )
 
     def get(self, request):
         manager = cast(ManagerUser, SystemUser.resolve_actor(request.user))

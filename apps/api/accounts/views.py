@@ -16,7 +16,7 @@ from accounts.roles import get_role
 class LoginView(TokenObtainPairView):
     """Username and password authentication, returning a JWT token pair."""
 
-    permission_classes = (AllowAny)
+    permission_classes = (AllowAny,)
 
 
 class MeView(APIView):

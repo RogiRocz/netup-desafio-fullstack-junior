@@ -148,6 +148,15 @@ export default function ExpenseListPage() {
                                         expense.status === 'pending'
                                     const isOwner =
                                         expense.requester === user?.id
+                                    const canApproveOrReject =
+                                        isManager && isPending
+                                    const canModify = isOwner && isPending
+
+                                    const modifyTooltip = !isOwner
+                                        ? 'Apenas o solicitante pode alterar'
+                                        : !isPending
+                                          ? 'Despesa já finalizada'
+                                          : null
 
                                     return (
                                         <TableRow key={expense.id} hover>
@@ -182,66 +191,108 @@ export default function ExpenseListPage() {
                                                 />
                                             </TableCell>
                                             <TableCell align="right">
-                                                {isManager && isPending && (
+                                                {isManager && (
                                                     <>
-                                                        <Tooltip title="Aprovar">
-                                                            <IconButton
-                                                                color="success"
-                                                                size="small"
-                                                                onClick={() =>
-                                                                    approveExpense(
-                                                                        expense.id
-                                                                    )
-                                                                }
-                                                            >
-                                                                <CheckCircleIcon fontSize="small" />
-                                                            </IconButton>
+                                                        <Tooltip
+                                                            title={
+                                                                canApproveOrReject
+                                                                    ? 'Aprovar'
+                                                                    : 'Despesa já finalizada'
+                                                            }
+                                                        >
+                                                            <span>
+                                                                <IconButton
+                                                                    color="success"
+                                                                    size="small"
+                                                                    disabled={
+                                                                        !canApproveOrReject
+                                                                    }
+                                                                    onClick={() =>
+                                                                        approveExpense(
+                                                                            expense.id
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <CheckCircleIcon fontSize="small" />
+                                                                </IconButton>
+                                                            </span>
                                                         </Tooltip>
-                                                        <Tooltip title="Reprovar">
-                                                            <IconButton
-                                                                color="error"
-                                                                size="small"
-                                                                onClick={() =>
-                                                                    setRejectTargetId(
-                                                                        expense.id
-                                                                    )
-                                                                }
-                                                            >
-                                                                <CancelIcon fontSize="small" />
-                                                            </IconButton>
+                                                        <Tooltip
+                                                            title={
+                                                                canApproveOrReject
+                                                                    ? 'Reprovar'
+                                                                    : 'Despesa já finalizada'
+                                                            }
+                                                        >
+                                                            <span>
+                                                                <IconButton
+                                                                    color="error"
+                                                                    size="small"
+                                                                    disabled={
+                                                                        !canApproveOrReject
+                                                                    }
+                                                                    onClick={() =>
+                                                                        setRejectTargetId(
+                                                                            expense.id
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <CancelIcon fontSize="small" />
+                                                                </IconButton>
+                                                            </span>
                                                         </Tooltip>
                                                     </>
                                                 )}
 
-                                                {isOwner && isPending && (
-                                                    <>
-                                                        <Tooltip title="Editar">
-                                                            <IconButton
-                                                                component={
-                                                                    RouterLink
-                                                                }
-                                                                to={`/expenses/${expense.id}/edit`}
-                                                                size="small"
-                                                            >
-                                                                <EditIcon fontSize="small" />
-                                                            </IconButton>
-                                                        </Tooltip>
-                                                        <Tooltip title="Excluir">
-                                                            <IconButton
-                                                                color="error"
-                                                                size="small"
-                                                                onClick={() =>
-                                                                    handleDelete(
-                                                                        expense.id,
-                                                                        expense.title
-                                                                    )
-                                                                }
-                                                            >
-                                                                <DeleteIcon fontSize="small" />
-                                                            </IconButton>
-                                                        </Tooltip>
-                                                    </>
-                                                )}
+                                                <Tooltip
+                                                    title={
+                                                        modifyTooltip ??
+                                                        'Editar'
+                                                    }
+                                                >
+                                                    <span>
+                                                        <IconButton
+                                                            {...(canModify
+                                                                ? {
+                                                                      component:
+                                                                          RouterLink,
+                                                                      to: `/expenses/${expense.id}/edit`,
+                                                                  }
+                                                                : {})}
+                                                            size="small"
+                                                            disabled={
+                                                                !canModify
+                                                            }
+                                                        >
+                                                            <EditIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </span>
+                                                </Tooltip>
+
+                                                <Tooltip
+                                                    title={
+                                                        modifyTooltip ??
+                                                        'Excluir'
+                                                    }
+                                                >
+                                                    <span>
+                                                        <IconButton
+                                                            color="error"
+                                                            size="small"
+                                                            disabled={
+                                                                !canModify
+                                                            }
+                                                            onClick={() =>
+                                                                handleDelete(
+                                                                    expense.id,
+                                                                    expense.title
+                                                                )
+                                                            }
+                                                        >
+                                                            <DeleteIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </span>
+                                                </Tooltip>
                                             </TableCell>
                                         </TableRow>
                                     )
